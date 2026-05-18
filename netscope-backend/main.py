@@ -1,21 +1,93 @@
+import asyncio
+import time
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routes import router
-from api.websocket import router as ws_router
+
+from api.routes import router as rest_router
+from api.websocket import router as ws_router, manager
+from capture.engine import engine
+from config import config
+from geo.locator import batch_lookup
+from stats.flow import flow_aggregator
+from stats.protocol import protocol_aggregator
+from stats.timeline import timeline_aggregator
+
+
+async def _packet_pusher():
+    tokens = config.ws_packet_rate_limit
+    last_refill = time.monotonic()
+
+    while True:
+        now = time.monotonic()
+        if now - last_refill >= 1.0:
+            tokens = config.ws_packet_rate_limit
+            last_refill = now
+
+        packets = engine.drain()
+        if not packets:
+            await asyncio.sleep(0.01)
+            continue
+
+        for record in packets:
+            flow_aggregator.process(record)
+            timeline_aggregator.process(record.length)
+            if record.ip:
+                protocol_aggregator.process(record.ip.protocol_name)
+
+            if tokens > 0:
+                tokens -= 1
+                await manager.broadcast_packet(
+                    {"type": "packet", "data": record.model_dump()}
+                )
+
+
+async def _stats_pusher():
+    while True:
+        await asyncio.sleep(config.stats_push_interval)
+        flows = flow_aggregator.get_flows()
+        points = timeline_aggregator.get_points()
+
+        ips_without_geo = [f.ip for f in flows if f.geo is None]
+        if ips_without_geo:
+            geo_map = await batch_lookup(ips_without_geo[: config.geo_batch_size])
+            for f in flows:
+                if f.ip in geo_map and f.geo is None:
+                    g = geo_map[f.ip]
+                    f.geo = g.model_dump() if g else None
+
+        await manager.broadcast_stats({
+            "type": "stats",
+            "data": {
+                "flows": [f.model_dump() for f in flows],
+                "timeline": [
+                    {"timestamp": p.timestamp, "bps": p.bps, "pps": p.pps}
+                    for p in points
+                ],
+                "protocols": protocol_aggregator.get_distribution(),
+            },
+        })
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    t1 = asyncio.create_task(_packet_pusher())
+    t2 = asyncio.create_task(_stats_pusher())
     yield
+    t1.cancel()
+    t2.cancel()
 
-app = FastAPI(title="NetScope", lifespan=lifespan)
+
+app = FastAPI(title="NetScope API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_credentials=True,
 )
 
-app.include_router(router, prefix="/api")
+app.include_router(rest_router, prefix="/api")
 app.include_router(ws_router)
