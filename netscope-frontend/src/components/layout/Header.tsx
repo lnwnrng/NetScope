@@ -11,6 +11,7 @@ export function Header() {
   const [selected, setSelected] = useState('')
   const [filter, setFilter] = useState('')
   const captureState = useStatsStore((s) => s.captureState)
+  const wsConnected = useStatsStore((s) => s.wsConnected)
   const { start, stop, pause, getInterfaces } = useCapture()
 
   useEffect(() => {
@@ -83,6 +84,11 @@ export function Header() {
           <span className="text-[11px] text-gray-500">
             {isRunning ? '正在抓包' : isPaused ? '已暂停' : '已停止'}
           </span>
+        </div>
+
+        <div className="flex items-center gap-1 ml-2 pl-2 border-l border-[#1F2937]" title={wsConnected ? 'WebSocket 已连接' : 'WebSocket 未连接'}>
+          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-blue-400' : 'bg-red-600'}`} />
+          <span className="text-[11px] text-gray-600">WS</span>
         </div>
       </div>
     </header>

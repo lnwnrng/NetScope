@@ -12,27 +12,52 @@ export function usePacketStream() {
   const addPacket = usePacketStore((s) => s.addPacket)
   const setStats = useStatsStore((s) => s.setStats)
   const setCaptureState = useStatsStore((s) => s.setCaptureState)
+  const setWsConnected = useStatsStore((s) => s.setWsConnected)
   const setFlyLines = useMapStore((s) => s.setFlyLines)
   const pkWs = useRef<WebSocket | null>(null)
   const stWs = useRef<WebSocket | null>(null)
+  const pkConnected = useRef(false)
+  const stConnected = useRef(false)
 
   useEffect(() => {
+    function updateConnected() {
+      setWsConnected(pkConnected.current && stConnected.current)
+    }
+
     function connectPackets() {
       const ws = new WebSocket(WS_PACKET_URL)
       pkWs.current = ws
+      ws.onopen = () => {
+        console.log('[NetScope] packets WS connected')
+        pkConnected.current = true
+        updateConnected()
+      }
       ws.onmessage = (e) => {
         try {
           const msg: WSMessage = JSON.parse(e.data)
           if (msg.type === 'packet') addPacket(msg.data)
           if (msg.type === 'status') setCaptureState(msg.data.state, msg.data.count)
-        } catch {}
+        } catch (err) {
+          console.error('[NetScope] packets WS parse error', err)
+        }
       }
-      ws.onclose = () => setTimeout(connectPackets, 2000)
+      ws.onerror = (e) => console.error('[NetScope] packets WS error', e)
+      ws.onclose = () => {
+        console.warn('[NetScope] packets WS closed, retrying in 2s')
+        pkConnected.current = false
+        updateConnected()
+        setTimeout(connectPackets, 2000)
+      }
     }
 
     function connectStats() {
       const ws = new WebSocket(WS_STATS_URL)
       stWs.current = ws
+      ws.onopen = () => {
+        console.log('[NetScope] stats WS connected')
+        stConnected.current = true
+        updateConnected()
+      }
       ws.onmessage = (e) => {
         try {
           const msg: WSMessage = JSON.parse(e.data)
@@ -50,9 +75,17 @@ export function usePacketStream() {
             }
           }
           setFlyLines(lines.slice(0, 50))
-        } catch {}
+        } catch (err) {
+          console.error('[NetScope] stats WS parse error', err)
+        }
       }
-      ws.onclose = () => setTimeout(connectStats, 2000)
+      ws.onerror = (e) => console.error('[NetScope] stats WS error', e)
+      ws.onclose = () => {
+        console.warn('[NetScope] stats WS closed, retrying in 2s')
+        stConnected.current = false
+        updateConnected()
+        setTimeout(connectStats, 2000)
+      }
     }
 
     connectPackets()
