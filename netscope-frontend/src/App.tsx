@@ -4,6 +4,8 @@ import { Sidebar } from './components/layout/Sidebar'
 import { StatusBar } from './components/layout/StatusBar'
 import { PacketTable } from './components/packets/PacketTable'
 import { PacketDetail } from './components/packets/PacketDetail'
+import { ChartsView } from './components/charts/ChartsView'
+import { MapContainer } from './components/map/MapContainer'
 import { usePacketStore } from './store/packetStore'
 import { usePacketStream } from './hooks/usePacketStream'
 import type { PacketRecord } from './types/packet'
@@ -47,13 +49,13 @@ export default function App() {
             </>
           )}
           {view === 'charts' && (
-            <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-              统计图 — 即将实现
+            <div className="flex-1 flex overflow-hidden">
+              <ChartsView />
             </div>
           )}
           {view === 'map' && (
-            <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-              地图 — 即将实现
+            <div className="flex-1 flex overflow-hidden">
+              <MapContainer />
             </div>
           )}
         </main>
