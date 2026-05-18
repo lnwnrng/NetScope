@@ -1,10 +1,64 @@
-import './index.css'
+import { useState } from 'react'
+import { Header } from './components/layout/Header'
+import { Sidebar } from './components/layout/Sidebar'
+import { StatusBar } from './components/layout/StatusBar'
+import { PacketTable } from './components/packets/PacketTable'
+import { PacketDetail } from './components/packets/PacketDetail'
+import { usePacketStore } from './store/packetStore'
+import { usePacketStream } from './hooks/usePacketStream'
+import type { PacketRecord } from './types/packet'
 
 export default function App() {
+  usePacketStream()
+  const [view, setView] = useState('packets')
+  const [selected, setSelected] = useState<PacketRecord | null>(null)
+  const selectPacket = usePacketStore((s) => s.selectPacket)
+
+  function handleSelect(p: PacketRecord) {
+    setSelected(p)
+    selectPacket(p.id)
+  }
+
   return (
-    <div className="flex flex-col h-screen bg-[#0A0E17] text-gray-100 items-center justify-center">
-      <h1 className="text-2xl font-bold text-blue-400">NetScope</h1>
-      <p className="text-gray-500 mt-2 text-sm">Loading...</p>
+    <div className="flex flex-col h-screen overflow-hidden bg-[#0A0E17]">
+      <Header />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar view={view} onChange={setView} />
+        <main className="flex-1 flex overflow-hidden">
+          {view === 'packets' && (
+            <>
+              <div
+                className="overflow-hidden flex flex-col"
+                style={{ flexBasis: selected ? '60%' : '100%', flexGrow: 1, minWidth: 0 }}
+              >
+                <PacketTable
+                  onSelect={handleSelect}
+                  selectedId={selected?.id ?? null}
+                />
+              </div>
+              {selected && (
+                <div style={{ width: 340 }} className="shrink-0">
+                  <PacketDetail
+                    record={selected}
+                    onClose={() => { setSelected(null); selectPacket(null) }}
+                  />
+                </div>
+              )}
+            </>
+          )}
+          {view === 'charts' && (
+            <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
+              统计图 — 即将实现
+            </div>
+          )}
+          {view === 'map' && (
+            <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
+              地图 — 即将实现
+            </div>
+          )}
+        </main>
+      </div>
+      <StatusBar />
     </div>
   )
 }
