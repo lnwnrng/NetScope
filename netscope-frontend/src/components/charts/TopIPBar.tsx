@@ -19,9 +19,10 @@ export function TopIPBar() {
     chart.current = echarts.init(ref.current, 'dark')
     chart.current.setOption({
       backgroundColor: 'transparent',
-      // Push the plot area down so the bottom legend has room, and add right
-      // padding so the longest bar tip stays clear of the chart frame.
-      grid: { left: 130, right: 40, top: 12, bottom: 40 },
+      // Legend is rendered outside the chart (next to the panel title), so we
+      // can use the full vertical space here. Keep some right padding so the
+      // longest bar tip doesn't touch the chart frame.
+      grid: { left: 130, right: 40, top: 8, bottom: 24 },
       xAxis: {
         type: 'value',
         axisLabel: {
@@ -44,14 +45,7 @@ export function TopIPBar() {
         valueFormatter: (v: unknown) =>
           typeof v === 'number' ? compactBytes(v) + 'B' : String(v),
       },
-      legend: {
-        data: ['发送', '接收'],
-        textStyle: { color: '#9CA3AF', fontSize: 10 },
-        bottom: 4,
-        left: 'center',
-        itemWidth: 12,
-        itemHeight: 8,
-      },
+      legend: { show: false },
       series: [
         {
           name: '发送',

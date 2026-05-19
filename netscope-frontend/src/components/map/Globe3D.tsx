@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react'
 import * as echarts from 'echarts'
 import 'echarts-gl'
 import { useMapStore } from '../../store/mapStore'
+import { useStatsStore } from '../../store/statsStore'
 
 const LOCAL_COORD: [number, number] = [116.4, 39.9]
 const worldMapRegistered = { current: false }
@@ -42,6 +43,8 @@ export function Globe3D() {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
   const flyLines = useMapStore((s) => s.flyLines)
+  const captureState = useStatsStore((s) => s.captureState)
+  const animating = captureState === 'capturing'
   const ready = useRef(false)
 
   useEffect(() => {
@@ -76,8 +79,9 @@ export function Globe3D() {
           boxHeight: 2,
           boxDepth: 100,
           viewControl: {
-            autoRotate: true,
-            autoRotateSpeed: 4,
+            // Auto-rotation distracted users who just wanted to look at a
+            // specific region — leave the globe still and let the mouse drag.
+            autoRotate: false,
             distance: 130,
             alpha: 35,
             beta: 20,
@@ -169,13 +173,19 @@ export function Globe3D() {
     // Only update the series whose data actually changes. Touching the
     // static '本地' series here makes echarts-gl re-resolve its line-effect
     // animation params and spam "model or view can not be found by params".
+    // The moving trail is gated on capture state so it stops the moment
+    // the user 停止-s — the arcs themselves stay visible as a snapshot.
     chart.current.setOption({
       series: [
         { name: '目的', data: destinations },
-        { name: '飞线', data: linesData },
+        {
+          name: '飞线',
+          data: linesData,
+          effect: { show: animating },
+        },
       ],
     })
-  }, [flyLines])
+  }, [flyLines, animating])
 
   return <div ref={ref} className="w-full h-full" />
 }

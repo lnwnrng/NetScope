@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react'
 import * as echarts from 'echarts'
 import { useMapStore } from '../../store/mapStore'
+import { useStatsStore } from '../../store/statsStore'
 
 const LOCAL_COORD: [number, number] = [116.4, 39.9]
 const registeredMaps = new Set<string>()
@@ -9,6 +10,8 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
   const flyLines = useMapStore((s) => s.flyLines)
+  const captureState = useStatsStore((s) => s.captureState)
+  const animating = captureState === 'capturing'
 
   useEffect(() => {
     if (!ref.current) return
@@ -109,13 +112,28 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
       name: l.toName,
       value: [l.coords[1][0], l.coords[1][1], l.value],
     }))
+    // Freeze the moving-particle effect (and the destination ripple) the
+    // moment the user stops capturing — the static lines remain visible
+    // as a "where did traffic go" snapshot but no longer animate.
     chart.current.setOption({
       series: [
-        { name: '飞线', data: lineData },
-        { name: '目的', data: destinations },
+        {
+          name: '飞线',
+          data: lineData,
+          effect: { show: animating },
+        },
+        {
+          name: '目的',
+          data: destinations,
+          rippleEffect: { brushType: 'stroke', scale: animating ? 3 : 0 },
+        },
+        {
+          name: '本地',
+          rippleEffect: { brushType: 'stroke', scale: animating ? 4 : 0 },
+        },
       ],
     })
-  }, [flyLines])
+  }, [flyLines, animating])
 
   return <div ref={ref} className="w-full h-full" />
 }

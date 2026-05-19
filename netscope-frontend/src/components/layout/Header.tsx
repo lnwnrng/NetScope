@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { useCapture } from '../../hooks/useCapture'
 import { useStatsStore } from '../../store/statsStore'
 import { usePacketStore } from '../../store/packetStore'
+import { useMapStore } from '../../store/mapStore'
 import type { NetworkInterface } from '../../types/packet'
 
 export function Header() {
@@ -14,6 +15,7 @@ export function Header() {
   const captureState = useStatsStore((s) => s.captureState)
   const wsConnected = useStatsStore((s) => s.wsConnected)
   const clearPackets = usePacketStore((s) => s.clear)
+  const clearFlyLines = useMapStore((s) => s.setFlyLines)
   const { start, stop, pause, getInterfaces } = useCapture()
 
   useEffect(() => {
@@ -41,10 +43,12 @@ export function Header() {
     : ''
 
   function handleStart() {
-    // A *fresh* start (stopped → capturing) clears the packet table so a
-    // newly-applied BPF filter is not visually contaminated by packets
-    // captured under the previous filter. Pause→Resume keeps history.
+    // A *fresh* start (stopped → capturing) clears the packet table and the
+    // map's flylines so a newly-applied BPF filter is not visually
+    // contaminated by packets/destinations captured under the previous
+    // filter. Pause→Resume keeps history.
     clearPackets()
+    clearFlyLines([])
     start(selected, filter)
   }
 
