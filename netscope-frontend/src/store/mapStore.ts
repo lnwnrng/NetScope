@@ -18,9 +18,18 @@ export interface FlyLine {
 interface MapStore {
   flyLines: FlyLine[]
   setFlyLines: (lines: FlyLine[]) => void
+  // Geo-located coordinate of the local machine's egress IP. Defaults to
+  // Beijing so the green dot has somewhere to live before /api/local-geo
+  // resolves; replaced once the backend's ip-api lookup returns.
+  localCoord: [number, number]
+  localLabel: string
+  setLocal: (coord: [number, number], label: string) => void
 }
 
 export const useMapStore = create<MapStore>((set) => ({
   flyLines: [],
   setFlyLines: (flyLines) => set({ flyLines }),
+  localCoord: [116.4, 39.9],
+  localLabel: 'Local',
+  setLocal: (coord, label) => set({ localCoord: coord, localLabel: label }),
 }))

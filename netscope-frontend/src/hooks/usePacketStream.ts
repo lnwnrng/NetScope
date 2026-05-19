@@ -78,7 +78,10 @@ export function usePacketStream() {
           const msg: WSMessage = JSON.parse(e.data)
           if (msg.type !== 'stats') return
           setStats(msg.data)
-          const localCoord: [number, number] = [116.4, 39.9]
+          // Pull the current local coord straight from the store rather
+          // than via a hook subscription — subscribing would force this
+          // effect to re-run on every coord change and tear down the WS.
+          const localCoord = useMapStore.getState().localCoord
           const lines: FlyLine[] = []
           for (const flow of msg.data.flows) {
             if (flow.geo && !flow.geo.is_private && flow.geo.lat && flow.geo.lon) {

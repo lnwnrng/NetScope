@@ -8,10 +8,12 @@ import { ChartsView } from './components/charts/ChartsView'
 import { MapContainer } from './components/map/MapContainer'
 import { usePacketStore } from './store/packetStore'
 import { usePacketStream } from './hooks/usePacketStream'
+import { useLocalGeo } from './hooks/useLocalGeo'
 import type { PacketRecord } from './types/packet'
 
 export default function App() {
   usePacketStream()
+  useLocalGeo()
   const [view, setView] = useState('packets')
   const [selected, setSelected] = useState<PacketRecord | null>(null)
   const selectPacket = usePacketStore((s) => s.selectPacket)

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from capture.engine import engine
 from capture.session import CaptureState
+from geo.locator import lookup_local_geo
 from stats.flow import flow_aggregator
 from stats.timeline import timeline_aggregator
 from stats.protocol import protocol_aggregator
@@ -83,3 +84,13 @@ def stats_timeline():
 @router.get("/stats/protocols")
 def stats_protocols():
     return protocol_aggregator.get_distribution()
+
+
+@router.get("/local-geo")
+async def get_local_geo():
+    """Geo-locate the local machine's egress IP so the map can pin the green
+    'Local' dot at the user's actual location instead of a hardcoded
+    placeholder. First call hits ip-api; subsequent calls return the
+    cached result for the lifetime of the process."""
+    geo = await lookup_local_geo()
+    return geo.model_dump() if geo else None

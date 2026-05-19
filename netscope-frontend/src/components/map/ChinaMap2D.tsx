@@ -3,13 +3,14 @@ import * as echarts from 'echarts'
 import { useMapStore } from '../../store/mapStore'
 import { useStatsStore } from '../../store/statsStore'
 
-const LOCAL_COORD: [number, number] = [116.4, 39.9]
 const registeredMaps = new Set<string>()
 
 export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
   const flyLines = useMapStore((s) => s.flyLines)
+  const localCoord = useMapStore((s) => s.localCoord)
+  const localLabel = useMapStore((s) => s.localLabel)
   const captureState = useStatsStore((s) => s.captureState)
   const animating = captureState === 'capturing'
 
@@ -37,7 +38,11 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
 
       if (cancelled || !ref.current) return
       chart.current?.dispose()
-      chart.current = echarts.init(ref.current, 'dark')
+      chart.current = echarts.init(ref.current, 'dark', {
+        devicePixelRatio: window.devicePixelRatio || 1,
+      })
+      const lc = useMapStore.getState().localCoord
+      const ll = useMapStore.getState().localLabel
       chart.current.setOption({
         backgroundColor: '#0A0E17',
         geo: {
@@ -66,7 +71,7 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
             data: [],
           },
           {
-            name: '目的',
+            name: '远端',
             type: 'effectScatter',
             coordinateSystem: 'geo',
             zlevel: 3,
@@ -80,7 +85,7 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
             type: 'effectScatter',
             coordinateSystem: 'geo',
             zlevel: 3,
-            data: [{ name: 'Local', value: [...LOCAL_COORD, 100] }],
+            data: [{ name: ll, value: [lc[0], lc[1], 100] }],
             symbolSize: 8,
             itemStyle: { color: '#10B981' },
             rippleEffect: { brushType: 'stroke', scale: 4 },
@@ -99,6 +104,21 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
       chart.current = null
     }
   }, [mode])
+
+  // Repaint the local green dot whenever ip-api responds with a coordinate
+  // change. Isolated effect so the flyline / capture-state effect below
+  // doesn't fire whenever the user's IP location refreshes.
+  useEffect(() => {
+    if (!chart.current) return
+    chart.current.setOption({
+      series: [
+        {
+          name: '本地',
+          data: [{ name: localLabel, value: [localCoord[0], localCoord[1], 100] }],
+        },
+      ],
+    })
+  }, [localCoord, localLabel])
 
   useEffect(() => {
     if (!chart.current) return
@@ -125,7 +145,7 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
           effect: { show: animating },
         },
         {
-          name: '目的',
+          name: '远端',
           data: destinations,
           rippleEffect: { brushType: 'stroke', scale: animating ? 3 : 0 },
         },
