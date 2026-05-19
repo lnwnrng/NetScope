@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import type { WSMessage } from '../types/packet'
 import { usePacketStore } from '../store/packetStore'
 import { useStatsStore } from '../store/statsStore'
@@ -7,6 +7,7 @@ import type { FlyLine } from '../store/mapStore'
 
 const WS_PACKET_URL = 'ws://127.0.0.1:8000/ws/packets'
 const WS_STATS_URL = 'ws://127.0.0.1:8000/ws/stats'
+const RECONNECT_DELAY_MS = 2000
 
 export function usePacketStream() {
   const addPacket = usePacketStore((s) => s.addPacket)
@@ -14,51 +15,65 @@ export function usePacketStream() {
   const setCaptureState = useStatsStore((s) => s.setCaptureState)
   const setWsConnected = useStatsStore((s) => s.setWsConnected)
   const setFlyLines = useMapStore((s) => s.setFlyLines)
-  const pkWs = useRef<WebSocket | null>(null)
-  const stWs = useRef<WebSocket | null>(null)
-  const pkConnected = useRef(false)
-  const stConnected = useRef(false)
 
   useEffect(() => {
+    let pkWs: WebSocket | null = null
+    let stWs: WebSocket | null = null
+    let pkRetry: ReturnType<typeof setTimeout> | null = null
+    let stRetry: ReturnType<typeof setTimeout> | null = null
+    let pkConnected = false
+    let stConnected = false
+    let cancelled = false
+
     function updateConnected() {
-      setWsConnected(pkConnected.current && stConnected.current)
+      setWsConnected(pkConnected && stConnected)
     }
 
     function connectPackets() {
+      if (cancelled) return
       const ws = new WebSocket(WS_PACKET_URL)
-      pkWs.current = ws
+      pkWs = ws
       ws.onopen = () => {
+        if (cancelled || pkWs !== ws) return
         console.log('[NetScope] packets WS connected')
-        pkConnected.current = true
+        pkConnected = true
         updateConnected()
       }
       ws.onmessage = (e) => {
+        if (cancelled || pkWs !== ws) return
         try {
           const msg: WSMessage = JSON.parse(e.data)
           if (msg.type === 'packet') addPacket(msg.data)
-          if (msg.type === 'status') setCaptureState(msg.data.state, msg.data.count)
+          else if (msg.type === 'status') setCaptureState(msg.data.state, msg.data.count)
         } catch (err) {
           console.error('[NetScope] packets WS parse error', err)
         }
       }
-      ws.onerror = (e) => console.error('[NetScope] packets WS error', e)
+      ws.onerror = () => { /* close handler will run next */ }
       ws.onclose = () => {
+        if (pkWs === ws) {
+          pkConnected = false
+          updateConnected()
+          pkWs = null
+        }
+        if (cancelled) return
         console.warn('[NetScope] packets WS closed, retrying in 2s')
-        pkConnected.current = false
-        updateConnected()
-        setTimeout(connectPackets, 2000)
+        pkRetry = setTimeout(connectPackets, RECONNECT_DELAY_MS)
       }
     }
 
     function connectStats() {
+      if (cancelled) return
       const ws = new WebSocket(WS_STATS_URL)
-      stWs.current = ws
+      stWs = ws
       ws.onopen = () => {
+        if (cancelled || stWs !== ws) return
         console.log('[NetScope] stats WS connected')
-        stConnected.current = true
+        stConnected = true
         updateConnected()
       }
       ws.onmessage = (e) => {
+        if (cancelled || stWs !== ws) return
         try {
           const msg: WSMessage = JSON.parse(e.data)
           if (msg.type !== 'stats') return
@@ -79,12 +94,16 @@ export function usePacketStream() {
           console.error('[NetScope] stats WS parse error', err)
         }
       }
-      ws.onerror = (e) => console.error('[NetScope] stats WS error', e)
+      ws.onerror = () => { /* close handler will run next */ }
       ws.onclose = () => {
+        if (stWs === ws) {
+          stConnected = false
+          updateConnected()
+          stWs = null
+        }
+        if (cancelled) return
         console.warn('[NetScope] stats WS closed, retrying in 2s')
-        stConnected.current = false
-        updateConnected()
-        setTimeout(connectStats, 2000)
+        stRetry = setTimeout(connectStats, RECONNECT_DELAY_MS)
       }
     }
 
@@ -92,8 +111,29 @@ export function usePacketStream() {
     connectStats()
 
     return () => {
-      pkWs.current?.close()
-      stWs.current?.close()
+      cancelled = true
+      if (pkRetry) clearTimeout(pkRetry)
+      if (stRetry) clearTimeout(stRetry)
+      if (pkWs) {
+        pkWs.onclose = null
+        pkWs.onmessage = null
+        pkWs.onerror = null
+        pkWs.onopen = null
+        try { pkWs.close() } catch { /* ignore */ }
+        pkWs = null
+      }
+      if (stWs) {
+        stWs.onclose = null
+        stWs.onmessage = null
+        stWs.onerror = null
+        stWs.onopen = null
+        try { stWs.close() } catch { /* ignore */ }
+        stWs = null
+      }
+      pkConnected = false
+      stConnected = false
+      setWsConnected(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }

@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 from capture.engine import engine
@@ -16,6 +16,14 @@ class StartRequest(BaseModel):
     filter: Optional[str] = ""
 
 
+def _status_payload() -> dict:
+    return {
+        "state": engine.session.state,
+        "count": engine.session.packet_count,
+        "interface": engine.session.interface,
+    }
+
+
 @router.get("/interfaces")
 def get_interfaces():
     return engine.get_interfaces()
@@ -23,14 +31,20 @@ def get_interfaces():
 
 @router.post("/capture/start")
 def capture_start(body: StartRequest):
+    # When transitioning from stopped → capturing, clear stale aggregator state
+    # so the UI counters start from zero again.
+    if engine.session.state == CaptureState.STOPPED:
+        flow_aggregator.reset()
+        timeline_aggregator.reset()
+        protocol_aggregator.reset()
     engine.start(body.interface, body.filter or "")
-    return {"state": engine.session.state}
+    return _status_payload()
 
 
 @router.post("/capture/stop")
 def capture_stop():
     engine.stop()
-    return {"state": engine.session.state}
+    return _status_payload()
 
 
 @router.post("/capture/pause")
@@ -39,16 +53,12 @@ def capture_pause():
         engine.pause()
     elif engine.session.state == CaptureState.PAUSED:
         engine.resume()
-    return {"state": engine.session.state}
+    return _status_payload()
 
 
 @router.get("/capture/status")
 def capture_status():
-    return {
-        "state": engine.session.state,
-        "count": engine.session.packet_count,
-        "interface": engine.session.interface,
-    }
+    return _status_payload()
 
 
 @router.get("/stats/flows")

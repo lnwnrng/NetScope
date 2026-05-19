@@ -18,6 +18,7 @@ from stats.timeline import timeline_aggregator
 async def _packet_pusher():
     tokens = config.ws_packet_rate_limit
     last_refill = time.monotonic()
+    last_status_push = 0.0
 
     while True:
         try:
@@ -26,9 +27,21 @@ async def _packet_pusher():
                 tokens = config.ws_packet_rate_limit
                 last_refill = now
 
+            # Push a status frame ~twice per second so the UI counter stays in
+            # sync with engine.session.packet_count without polling.
+            if now - last_status_push >= 0.5:
+                last_status_push = now
+                await manager.broadcast_packet({
+                    "type": "status",
+                    "data": {
+                        "state": engine.session.state,
+                        "count": engine.session.packet_count,
+                    },
+                })
+
             packets = engine.drain()
             if not packets:
-                await asyncio.sleep(0.01)
+                await asyncio.sleep(0.05)
                 continue
 
             for record in packets:
