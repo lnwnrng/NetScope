@@ -33,13 +33,16 @@ class CaptureEngine:
             if self.session.state == CaptureState.CAPTURING:
                 return
             from scapy.all import AsyncSniffer
+            # BPF keywords (tcp/udp/icmp/arp/host/port/...) are case-sensitive
+            # lowercase in libpcap. Normalize so user-typed "TCP" still works.
+            normalized = (bpf_filter or "").strip().lower()
             self.session.interface = interface
-            self.session.bpf_filter = bpf_filter
+            self.session.bpf_filter = normalized
             self.session.state = CaptureState.CAPTURING
 
             self._sniffer = AsyncSniffer(
                 iface=interface,
-                filter=bpf_filter or None,
+                filter=normalized or None,
                 prn=self._on_packet,
                 store=False,
             )

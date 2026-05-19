@@ -6,6 +6,38 @@ import { useMapStore } from '../../store/mapStore'
 const LOCAL_COORD: [number, number] = [116.4, 39.9]
 const worldMapRegistered = { current: false }
 
+// Region top sits at this height above the base of the geo3D box.
+// Endpoint markers and flyline endpoints must be ≥ this value to avoid
+// being buried inside the extruded country regions.
+const SURFACE_H = 0.6
+
+/**
+ * Generate a curved arc above the geo3D surface so flylines visibly rise out
+ * of the source and descend into the destination instead of cutting through
+ * the extruded regions.
+ */
+function makeArc(
+  fromLon: number,
+  fromLat: number,
+  toLon: number,
+  toLat: number,
+  segments = 32,
+): [number, number, number][] {
+  const dLon = toLon - fromLon
+  const dLat = toLat - fromLat
+  const dist = Math.sqrt(dLon * dLon + dLat * dLat)
+  const peakH = Math.min(10, 1 + dist * 0.05)
+  const points: [number, number, number][] = []
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    const lon = fromLon + dLon * t
+    const lat = fromLat + dLat * t
+    const h = SURFACE_H + Math.sin(t * Math.PI) * peakH
+    points.push([lon, lat, h])
+  }
+  return points
+}
+
 export function Globe3D() {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
@@ -41,7 +73,7 @@ export function Globe3D() {
           shading: 'lambert',
           environment: '#0A0E17',
           boxWidth: 200,
-          boxHeight: 1.5,
+          boxHeight: 2,
           boxDepth: 100,
           viewControl: {
             autoRotate: true,
@@ -64,37 +96,41 @@ export function Globe3D() {
             main: { intensity: 1.3, shadow: false, alpha: 40 },
             ambient: { intensity: 0.4 },
           },
-          regionHeight: 0.4,
+          regionHeight: 0.5,
         },
         series: [
           {
             name: '本地',
             type: 'scatter3D',
             coordinateSystem: 'geo3D',
-            data: [{ name: 'Local', value: [...LOCAL_COORD, 1] }],
-            symbolSize: 10,
-            itemStyle: { color: '#10B981' },
+            data: [{ name: 'Local', value: [...LOCAL_COORD, SURFACE_H] }],
+            symbolSize: 12,
+            itemStyle: { color: '#10B981', opacity: 1 },
+            label: { show: false },
           },
           {
             name: '目的',
             type: 'scatter3D',
             coordinateSystem: 'geo3D',
             data: [],
-            symbolSize: 6,
-            itemStyle: { color: '#F59E0B' },
+            symbolSize: 8,
+            itemStyle: { color: '#F59E0B', opacity: 1 },
+            label: { show: false },
           },
           {
             name: '飞线',
             type: 'lines3D',
             coordinateSystem: 'geo3D',
+            polyline: true,
             blendMode: 'lighter',
             lineStyle: { color: '#60A5FA', width: 1.5, opacity: 0.7 },
             effect: {
               show: true,
-              period: 4,
-              trailLength: 0.2,
+              constantSpeed: 25,
+              trailLength: 0.4,
               trailColor: '#A78BFA',
-              trailWidth: 2,
+              trailWidth: 3,
+              trailOpacity: 0.9,
             },
             data: [],
           },
@@ -119,14 +155,16 @@ export function Globe3D() {
     if (!chart.current || !ready.current) return
     const valid = flyLines.filter((l) => l.coords[1][0] && l.coords[1][1])
     const linesData = valid.map((l) => ({
-      coords: [
-        [LOCAL_COORD[0], LOCAL_COORD[1]],
-        [l.coords[1][0], l.coords[1][1]],
-      ],
+      coords: makeArc(
+        LOCAL_COORD[0],
+        LOCAL_COORD[1],
+        l.coords[1][0],
+        l.coords[1][1],
+      ),
     }))
     const destinations = valid.map((l) => ({
       name: l.toName,
-      value: [l.coords[1][0], l.coords[1][1], 1],
+      value: [l.coords[1][0], l.coords[1][1], SURFACE_H],
     }))
     chart.current.setOption({
       series: [

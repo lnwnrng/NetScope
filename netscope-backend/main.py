@@ -49,6 +49,12 @@ async def _packet_pusher():
                 timeline_aggregator.process(record.length)
                 if record.ip:
                     protocol_aggregator.process(record.ip.protocol_name)
+                elif record.arp:
+                    # ARP packets have no IP layer but should still show in the
+                    # protocol distribution pie.
+                    protocol_aggregator.process("ARP")
+                else:
+                    protocol_aggregator.process("Other")
 
                 if tokens > 0:
                     tokens -= 1

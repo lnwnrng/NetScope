@@ -25,14 +25,18 @@ export function Header() {
 
   const isRunning = captureState === 'capturing'
   const isPaused = captureState === 'paused'
+  const selectedIface = interfaces.find((i) => i.name === selected)
+  const selectedLabel = selectedIface
+    ? (selectedIface.description || selectedIface.name)
+    : ''
 
   return (
     <header className="flex items-center gap-3 px-4 py-2 border-b border-[#1F2937] bg-[#0A0E17] h-12 shrink-0">
       <span className="text-blue-400 font-bold text-lg mr-2 tracking-tight">NetScope</span>
 
       <Select value={selected} onValueChange={setSelected}>
-        <SelectTrigger className="w-52 h-8">
-          <SelectValue placeholder="选择网卡" />
+        <SelectTrigger className="w-56 h-8">
+          <SelectValue placeholder="选择网卡">{selectedLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {interfaces.map((i) => (

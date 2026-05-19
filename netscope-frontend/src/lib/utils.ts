@@ -21,7 +21,16 @@ export const PROTOCOL_COLORS: Record<string, string> = {
   TCP: '#3B82F6',
   UDP: '#8B5CF6',
   ICMP: '#10B981',
+  ICMPv6: '#34D399',
   ARP: '#F59E0B',
+  IGMP: '#EC4899',
+  GRE: '#06B6D4',
+  ESP: '#84CC16',
+  AH: '#A855F7',
+  OSPF: '#F472B6',
+  IPv6: '#22D3EE',
+  SCTP: '#FB7185',
+  Other: '#6B7280',
 }
 
 export function protocolColor(proto: string): string {

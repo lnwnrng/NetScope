@@ -27,6 +27,7 @@ interface SelectItemProps {
 
 interface SelectValueProps {
   placeholder?: string
+  children?: React.ReactNode
 }
 
 const SelectContext = React.createContext<{
@@ -51,19 +52,24 @@ function SelectTrigger({ children, className }: SelectTriggerProps) {
     <button
       onClick={() => ctx.setOpen(!ctx.open)}
       className={cn(
-        'flex items-center justify-between rounded border border-[#1F2937] bg-[#111827] px-3 text-sm text-gray-300 focus:outline-none',
+        'flex items-center gap-1 rounded border border-[#1F2937] bg-[#111827] px-3 text-sm text-gray-300 focus:outline-none overflow-hidden',
         className
       )}
     >
-      {children}
-      <ChevronDown size={12} className="ml-1 text-gray-500" />
+      <span className="flex-1 min-w-0 truncate text-left">{children}</span>
+      <ChevronDown size={12} className="text-gray-500 shrink-0" />
     </button>
   )
 }
 
-function SelectValue({ placeholder }: SelectValueProps) {
+function SelectValue({ placeholder, children }: SelectValueProps) {
   const ctx = React.useContext(SelectContext)!
-  return <span>{ctx.value || placeholder || ''}</span>
+  // If consumer passed children, render them (lets parent show a friendly
+  // label instead of the raw value). Otherwise fall back to the value/placeholder.
+  if (children !== undefined && children !== null && children !== '') {
+    return <>{children}</>
+  }
+  return <>{ctx.value || placeholder || ''}</>
 }
 
 function SelectContent({ children, className }: SelectContentProps) {
@@ -74,7 +80,7 @@ function SelectContent({ children, className }: SelectContentProps) {
       <div className="fixed inset-0 z-40" onClick={() => ctx.setOpen(false)} />
       <div
         className={cn(
-          'absolute left-0 top-full z-50 mt-1 min-w-full rounded border border-[#1F2937] bg-[#111827] py-1 shadow-lg',
+          'absolute left-0 top-full z-50 mt-1 min-w-full max-w-[420px] rounded border border-[#1F2937] bg-[#111827] py-1 shadow-lg max-h-72 overflow-y-auto',
           className
         )}
       >
@@ -90,7 +96,7 @@ function SelectItem({ value, children, className }: SelectItemProps) {
     <div
       onClick={() => { ctx.onValueChange(value); ctx.setOpen(false) }}
       className={cn(
-        'cursor-pointer px-3 py-1.5 text-sm text-gray-300 hover:bg-[#1F2937]',
+        'cursor-pointer px-3 py-1.5 text-sm text-gray-300 hover:bg-[#1F2937] truncate',
         ctx.value === value && 'text-blue-400',
         className
       )}

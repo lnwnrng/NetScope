@@ -80,7 +80,19 @@ class PacketRecord(BaseModel):
     geo: Optional[GeoField] = None
     summary: str
 
-_PROTOCOL_NAMES = {1: "ICMP", 6: "TCP", 17: "UDP", 41: "IPv6", 89: "OSPF"}
+_PROTOCOL_NAMES = {
+    1: "ICMP",
+    2: "IGMP",
+    6: "TCP",
+    17: "UDP",
+    41: "IPv6",
+    47: "GRE",
+    50: "ESP",
+    51: "AH",
+    58: "ICMPv6",
+    89: "OSPF",
+    132: "SCTP",
+}
 _ICMP_TYPES = {0: "Echo Reply", 3: "Dest Unreachable", 8: "Echo Request", 11: "Time Exceeded"}
 
 def _build_summary(ip, tcp, udp, icmp, arp) -> str:
