@@ -28,7 +28,8 @@ function getDst(p: PacketRecord) {
 
 function getProto(p: PacketRecord) {
   if (p.arp) return 'ARP'
-  return p.ip?.protocol_name ?? '?'
+  if (p.ip) return p.ip.protocol_name
+  return 'Other'
 }
 
 interface Props {

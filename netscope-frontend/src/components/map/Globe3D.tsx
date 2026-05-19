@@ -166,9 +166,11 @@ export function Globe3D() {
       name: l.toName,
       value: [l.coords[1][0], l.coords[1][1], SURFACE_H],
     }))
+    // Only update the series whose data actually changes. Touching the
+    // static '本地' series here makes echarts-gl re-resolve its line-effect
+    // animation params and spam "model or view can not be found by params".
     chart.current.setOption({
       series: [
-        { name: '本地' },
         { name: '目的', data: destinations },
         { name: '飞线', data: linesData },
       ],

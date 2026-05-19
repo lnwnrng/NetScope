@@ -4,6 +4,7 @@ import { Button } from '../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { useCapture } from '../../hooks/useCapture'
 import { useStatsStore } from '../../store/statsStore'
+import { usePacketStore } from '../../store/packetStore'
 import type { NetworkInterface } from '../../types/packet'
 
 export function Header() {
@@ -12,13 +13,22 @@ export function Header() {
   const [filter, setFilter] = useState('')
   const captureState = useStatsStore((s) => s.captureState)
   const wsConnected = useStatsStore((s) => s.wsConnected)
+  const clearPackets = usePacketStore((s) => s.clear)
   const { start, stop, pause, getInterfaces } = useCapture()
 
   useEffect(() => {
     getInterfaces()
       .then((ifaces: NetworkInterface[]) => {
         setInterfaces(ifaces)
-        if (ifaces.length > 0) setSelected(ifaces[0].name)
+        if (ifaces.length === 0) return
+        // Pick a sensible default: skip empty / loopback / APIPA link-local
+        // addresses so the user lands on a real Wi-Fi or Ethernet NIC instead
+        // of an idle virtual adapter that captures nothing.
+        const isUseful = (ip: string) =>
+          ip && !ip.startsWith('127.') && !ip.startsWith('169.254.')
+        const real = ifaces.find((i) => isUseful(i.ip))
+        const anyWithIp = ifaces.find((i) => i.ip && i.ip !== '')
+        setSelected((real ?? anyWithIp ?? ifaces[0]).name)
       })
       .catch(() => {})
   }, [])
@@ -29,6 +39,22 @@ export function Header() {
   const selectedLabel = selectedIface
     ? (selectedIface.description || selectedIface.name)
     : ''
+
+  function handleStart() {
+    // A *fresh* start (stopped → capturing) clears the packet table so a
+    // newly-applied BPF filter is not visually contaminated by packets
+    // captured under the previous filter. Pause→Resume keeps history.
+    clearPackets()
+    start(selected, filter)
+  }
+
+  // Resume preserves the running session's filter/interface — to change
+  // either, the user needs to 停止 first. This keeps the mental model
+  // simple and avoids "I changed the filter mid-pause and now my history
+  // looks wrong" surprises.
+  function handleResume() {
+    pause()
+  }
 
   return (
     <header className="flex items-center gap-3 px-4 py-2 border-b border-[#1F2937] bg-[#0A0E17] h-12 shrink-0">
@@ -47,19 +73,25 @@ export function Header() {
         </SelectContent>
       </Select>
 
-      <div className="flex items-center gap-1 bg-[#111827] border border-[#1F2937] rounded px-2 h-8 w-64">
+      <div
+        className={`flex items-center gap-1 bg-[#111827] border border-[#1F2937] rounded px-2 h-8 w-64 ${
+          isRunning || isPaused ? 'opacity-60' : ''
+        }`}
+        title={isRunning || isPaused ? '停止后才能修改过滤器' : 'BPF 过滤器'}
+      >
         <Filter size={11} className="text-gray-600 shrink-0" />
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="BPF 过滤器"
-          className="bg-transparent text-xs outline-none flex-1 text-gray-300 placeholder-gray-600"
+          placeholder="BPF 过滤器（如 tcp port 443）"
+          disabled={isRunning || isPaused}
+          className="bg-transparent text-xs outline-none flex-1 text-gray-300 placeholder-gray-600 disabled:cursor-not-allowed"
         />
       </div>
 
       <div className="flex items-center gap-1.5 ml-auto">
         {!isRunning && !isPaused && (
-          <Button size="sm" onClick={() => start(selected, filter)}>
+          <Button size="sm" onClick={handleStart}>
             <Play size={11} className="mr-1" /> 开始
           </Button>
         )}
@@ -69,7 +101,7 @@ export function Header() {
           </Button>
         )}
         {isPaused && (
-          <Button size="sm" className="bg-green-700 hover:bg-green-600" onClick={() => start(selected, filter)}>
+          <Button size="sm" className="bg-green-700 hover:bg-green-600" onClick={handleResume}>
             <Play size={11} className="mr-1" /> 继续
           </Button>
         )}

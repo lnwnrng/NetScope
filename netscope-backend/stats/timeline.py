@@ -44,6 +44,12 @@ class TimelineAggregator:
 
     def get_points(self) -> list[TimelinePoint]:
         with self._lock:
+            # Flush any whole seconds that have elapsed without packets so the
+            # timeline keeps advancing (showing a flat zero line) during idle
+            # periods instead of freezing on the last data point.
+            now = time.monotonic()
+            while now - self._bucket_start >= 1.0:
+                self._flush_bucket()
             return list(self._points)
 
     def reset(self) -> None:

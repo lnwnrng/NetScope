@@ -2,6 +2,12 @@ import { useRef, useEffect } from 'react'
 import * as echarts from 'echarts'
 import { useStatsStore } from '../../store/statsStore'
 
+function compactBytes(v: number): string {
+  if (v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + 'M'
+  if (v >= 1024) return (v / 1024).toFixed(1) + 'K'
+  return String(v)
+}
+
 export function TrafficTimeline() {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
@@ -12,24 +18,35 @@ export function TrafficTimeline() {
     chart.current = echarts.init(ref.current, 'dark')
     chart.current.setOption({
       backgroundColor: 'transparent',
-      grid: { left: 50, right: 60, top: 20, bottom: 30 },
+      grid: { left: 56, right: 56, top: 28, bottom: 36 },
       xAxis: {
         type: 'category',
         data: [],
         axisLabel: { color: '#6B7280', fontSize: 10 },
+        axisLine: { lineStyle: { color: '#1F2937' } },
       },
       yAxis: [
         {
           type: 'value',
           name: 'B/s',
-          nameTextStyle: { color: '#3B82F6', fontSize: 9 },
-          axisLabel: { color: '#6B7280', fontSize: 9 },
+          nameLocation: 'end',
+          nameGap: 12,
+          nameTextStyle: { color: '#3B82F6', fontSize: 10, padding: [0, 0, 0, 0] },
+          axisLabel: {
+            color: '#6B7280',
+            fontSize: 9,
+            formatter: (v: number) => compactBytes(v),
+          },
+          splitLine: { lineStyle: { color: '#1F2937', opacity: 0.4 } },
         },
         {
           type: 'value',
           name: 'pps',
-          nameTextStyle: { color: '#8B5CF6', fontSize: 9 },
+          nameLocation: 'end',
+          nameGap: 12,
+          nameTextStyle: { color: '#8B5CF6', fontSize: 10, padding: [0, 0, 0, 0] },
           axisLabel: { color: '#6B7280', fontSize: 9 },
+          splitLine: { show: false },
         },
       ],
       tooltip: { trigger: 'axis' },
@@ -39,8 +56,9 @@ export function TrafficTimeline() {
           type: 'line',
           yAxisIndex: 0,
           smooth: true,
+          showSymbol: false,
           lineStyle: { color: '#3B82F6' },
-          areaStyle: { color: 'rgba(59,130,246,0.1)' },
+          areaStyle: { color: 'rgba(59,130,246,0.12)' },
           data: [],
         },
         {
@@ -48,6 +66,7 @@ export function TrafficTimeline() {
           type: 'line',
           yAxisIndex: 1,
           smooth: true,
+          showSymbol: false,
           lineStyle: { color: '#8B5CF6' },
           data: [],
         },

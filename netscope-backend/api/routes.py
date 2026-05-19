@@ -31,9 +31,15 @@ def get_interfaces():
 
 @router.post("/capture/start")
 def capture_start(body: StartRequest):
-    # When transitioning from stopped → capturing, clear stale aggregator state
-    # so the UI counters start from zero again.
-    if engine.session.state == CaptureState.STOPPED:
+    # Reset aggregators when starting a fresh session (stopped → capturing) OR
+    # when resuming-with-a-changed-config so the protocol pie / top-N / timeline
+    # don't mix stats from two different filter regimes.
+    normalized = (body.filter or "").strip().lower()
+    config_changed = (
+        body.interface != engine.session.interface
+        or normalized != engine.session.bpf_filter
+    )
+    if engine.session.state == CaptureState.STOPPED or config_changed:
         flow_aggregator.reset()
         timeline_aggregator.reset()
         protocol_aggregator.reset()
