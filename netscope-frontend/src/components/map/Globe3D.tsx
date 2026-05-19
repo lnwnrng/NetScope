@@ -83,8 +83,21 @@ export function Globe3D() {
             // specific region — leave the globe still and let the mouse drag.
             autoRotate: false,
             distance: 130,
+            minDistance: 60,
+            maxDistance: 400,
             alpha: 35,
             beta: 20,
+            // echarts-gl's defaults make drag-to-rotate feel sluggish on a
+            // flat geo3D box. Bumping sensitivities makes the camera respond
+            // more naturally to the cursor.
+            rotateSensitivity: 1.6,
+            zoomSensitivity: 1.4,
+            panSensitivity: 1.2,
+            // Widen the tilt range so users can flatten the view to a near-
+            // top-down or tip it almost edge-on without hitting an invisible
+            // clamp mid-drag.
+            minAlpha: 0,
+            maxAlpha: 90,
           },
           itemStyle: {
             color: '#1a2744',
@@ -157,18 +170,23 @@ export function Globe3D() {
 
   useEffect(() => {
     if (!chart.current || !ready.current) return
-    const valid = flyLines.filter((l) => l.coords[1][0] && l.coords[1][1])
+    const valid = flyLines.filter((l) => l.remoteCoord[0] && l.remoteCoord[1])
+    // Arc respects line orientation: when remote→local (download), the
+    // moving particle starts at the remote endpoint and travels toward
+    // Beijing. When local→remote (upload), it goes the other way.
     const linesData = valid.map((l) => ({
       coords: makeArc(
-        LOCAL_COORD[0],
-        LOCAL_COORD[1],
+        l.coords[0][0],
+        l.coords[0][1],
         l.coords[1][0],
         l.coords[1][1],
       ),
     }))
+    // The orange remote-endpoint dot is always at the foreign location,
+    // regardless of which way the line is drawn.
     const destinations = valid.map((l) => ({
-      name: l.toName,
-      value: [l.coords[1][0], l.coords[1][1], SURFACE_H],
+      name: l.fromName === 'Local' ? l.toName : l.fromName,
+      value: [l.remoteCoord[0], l.remoteCoord[1], SURFACE_H],
     }))
     // Only update the series whose data actually changes. Touching the
     // static '本地' series here makes echarts-gl re-resolve its line-effect

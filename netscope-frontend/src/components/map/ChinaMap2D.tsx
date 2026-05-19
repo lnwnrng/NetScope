@@ -108,9 +108,11 @@ export function ChinaMap2D({ mode = 'china' }: { mode?: 'china' | 'world' }) {
       coords: l.coords,
       value: l.value,
     }))
+    // The orange "remote endpoint" dot always sits on the foreign IP — never
+    // on Local — even when the line is drawn remote→local for a download.
     const destinations = flyLines.map((l) => ({
-      name: l.toName,
-      value: [l.coords[1][0], l.coords[1][1], l.value],
+      name: l.fromName === 'Local' ? l.toName : l.fromName,
+      value: [l.remoteCoord[0], l.remoteCoord[1], l.value],
     }))
     // Freeze the moving-particle effect (and the destination ripple) the
     // moment the user stops capturing — the static lines remain visible

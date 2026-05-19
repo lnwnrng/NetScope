@@ -78,14 +78,28 @@ export function usePacketStream() {
           const msg: WSMessage = JSON.parse(e.data)
           if (msg.type !== 'stats') return
           setStats(msg.data)
+          const localCoord: [number, number] = [116.4, 39.9]
           const lines: FlyLine[] = []
           for (const flow of msg.data.flows) {
             if (flow.geo && !flow.geo.is_private && flow.geo.lat && flow.geo.lon) {
+              const remoteCoord: [number, number] = [flow.geo.lon, flow.geo.lat]
+              // FlowAggregator stores bytes per IP. For a remote IP record:
+              //   bytes_sent  = bytes the remote *sent*  → traffic remote→local (download)
+              //   bytes_recv  = bytes the remote *recv*d → traffic local→remote (upload)
+              // Orient the animation so the moving particle actually points
+              // the way the bytes are flowing.
+              const download = flow.bytes_sent
+              const upload = flow.bytes_recv
+              const remoteIsSource = download > upload
+              const remoteLabel = flow.geo.city || flow.ip
               lines.push({
-                fromName: 'Local',
-                toName: flow.geo.city || flow.ip,
-                coords: [[116.4, 39.9], [flow.geo.lon, flow.geo.lat]],
-                value: flow.bytes_sent + flow.bytes_recv,
+                fromName: remoteIsSource ? remoteLabel : 'Local',
+                toName: remoteIsSource ? 'Local' : remoteLabel,
+                coords: remoteIsSource
+                  ? [remoteCoord, localCoord]
+                  : [localCoord, remoteCoord],
+                remoteCoord,
+                value: download + upload,
               })
             }
           }

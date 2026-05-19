@@ -9,7 +9,15 @@ function compactBytes(v: number): string {
   return String(v)
 }
 
-export function TopIPBar() {
+interface TopIPBarProps {
+  // Drives which stacked series are visible. The legend itself lives
+  // outside the chart (in ChartsView's title row); we mirror its state
+  // here via ECharts' `legend.selected` map so clicks still toggle the
+  // underlying series even though the visual legend is hidden.
+  seriesVisible?: { sent: boolean; recv: boolean }
+}
+
+export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBarProps) {
   const ref = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
   const flows = useStatsStore((s) => s.flows)
@@ -45,7 +53,14 @@ export function TopIPBar() {
         valueFormatter: (v: unknown) =>
           typeof v === 'number' ? compactBytes(v) + 'B' : String(v),
       },
-      legend: { show: false },
+      // `show: false` hides the built-in legend boxes but keeps the
+      // selection state alive — so toggling `selected['发送' | '接收']`
+      // from the parent component still hides/shows the underlying bars.
+      legend: {
+        show: false,
+        data: ['发送', '接收'],
+        selected: { 发送: seriesVisible.sent, 接收: seriesVisible.recv },
+      },
       series: [
         {
           name: '发送',
@@ -80,13 +95,16 @@ export function TopIPBar() {
       .slice(0, 10)
       .reverse()
     chart.current.setOption({
+      legend: {
+        selected: { 发送: seriesVisible.sent, 接收: seriesVisible.recv },
+      },
       yAxis: { data: top10.map((f) => f.ip) },
       series: [
         { data: top10.map((f) => f.bytes_sent) },
         { data: top10.map((f) => f.bytes_recv) },
       ],
     })
-  }, [flows])
+  }, [flows, seriesVisible])
 
   return <div ref={ref} className="w-full h-full" />
 }
