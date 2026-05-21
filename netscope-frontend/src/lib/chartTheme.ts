@@ -3,12 +3,13 @@
 // axes/splits, and a clean light tooltip.
 
 export const CHART = {
-  accent: '#2563EB',
-  accentArea: 'rgba(37,99,235,0.10)',
+  accent: '#64748B',
+  accentLight: '#CBD5E1',
+  accentArea: 'rgba(100,116,139,0.12)',
   ink: '#18181B',
   inkSoft: '#52525B',
   neutral: '#A1A1AA',
-  neutralStrong: '#3F3F46',
+  neutralStrong: '#475569',
   axisLabel: '#71717A',
   axisLine: '#E5E5E5',
   splitLine: '#EFEFF1',

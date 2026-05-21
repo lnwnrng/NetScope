@@ -71,7 +71,7 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
           name: '接收',
           type: 'bar',
           stack: 'total',
-          itemStyle: { color: CHART.neutral, borderRadius: [0, 2, 2, 0] },
+          itemStyle: { color: CHART.accentLight, borderRadius: [0, 2, 2, 0] },
           barMaxWidth: 16,
           data: [],
         },

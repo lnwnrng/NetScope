@@ -1,5 +1,7 @@
+import { LocateFixed, Globe } from 'lucide-react'
 import { compactBytes } from '../../lib/chartTheme'
 import { protocolColor } from '../../lib/utils'
+import { MAP_ACCENT } from './mapStyle'
 
 export interface HoverNode {
   kind: 'local' | 'remote'
@@ -14,15 +16,6 @@ export interface HoverNode {
   protocols: Record<string, number>
   x: number
   y: number
-}
-
-function flagEmoji(cc: string): string {
-  if (!cc || cc.length !== 2) return '🌐'
-  const base = 0x1f1e6
-  const A = 'A'.charCodeAt(0)
-  const chars = [...cc.toUpperCase()].map((c) => base + c.charCodeAt(0) - A)
-  if (chars.some((n) => n < base || n > base + 25)) return '🌐'
-  return String.fromCodePoint(...chars)
 }
 
 export function MapTooltip({ node, width, height }: { node: HoverNode; width: number; height: number }) {
@@ -49,7 +42,9 @@ export function MapTooltip({ node, width, height }: { node: HoverNode; width: nu
       style={style}
     >
       <div className="flex items-center gap-2 px-3 pt-2.5 pb-2 border-b border-line">
-        <span className="text-base leading-none">{isLocal ? '📍' : flagEmoji(node.countryCode)}</span>
+        {isLocal
+          ? <LocateFixed size={14} className="text-ink-soft shrink-0" strokeWidth={1.8} />
+          : <Globe size={14} className="text-muted shrink-0" strokeWidth={1.8} />}
         <span className="text-[13px] font-semibold text-ink truncate">{title}</span>
       </div>
       <div className="px-3 py-2 space-y-1.5">
@@ -68,7 +63,7 @@ export function MapTooltip({ node, width, height }: { node: HoverNode; width: nu
         <div className="flex justify-between gap-2 text-[11px]">
           <span className="text-muted">流量</span>
           <span className="font-mono text-ink">
-            <span className="text-accent">↓{compactBytes(node.bytesDown)}</span>
+            <span style={{ color: MAP_ACCENT }}>↓{compactBytes(node.bytesDown)}</span>
             {'  '}
             <span className="text-ink-soft">↑{compactBytes(node.bytesUp)}</span>
           </span>

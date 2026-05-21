@@ -5,11 +5,9 @@ import { useMapStore } from '../../store/mapStore'
 import { useStatsStore } from '../../store/statsStore'
 import type { FlyLine, NodeGeo } from '../../store/mapStore'
 import { greatCircle, pointAlong, type LonLat } from './geoFlow'
-import { BASEMAP_STYLE, type Projection } from './mapStyle'
+import { BASEMAP_STYLE, MAP_ACCENT as ACCENT, type Projection } from './mapStyle'
 import { MapControls } from './MapControls'
 import { MapTooltip, type HoverNode } from './MapTooltip'
-
-const ACCENT = '#2563EB'
 
 const emptyFC = (): GeoJSON.FeatureCollection => ({ type: 'FeatureCollection', features: [] })
 

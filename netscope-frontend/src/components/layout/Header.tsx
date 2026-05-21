@@ -62,9 +62,9 @@ export function Header() {
 
   return (
     <header className="flex items-center gap-3 px-4 border-b border-line bg-surface h-14 shrink-0">
-      <div className="mr-2 flex items-center gap-2">
-        <span className="h-5 w-5 rounded-md bg-accent" />
-        <span className="text-ink font-semibold text-[17px] tracking-tight">NetScope</span>
+      <div className="mr-2 select-none text-[18px] font-semibold tracking-tight">
+        <span className="text-ink">Net</span>
+        <span className="text-muted">Scope</span>
       </div>
 
       <Select value={selected} onValueChange={setSelected}>
@@ -103,7 +103,7 @@ export function Header() {
           </Button>
         )}
         {isRunning && (
-          <Button size="sm" className="bg-paused hover:bg-[#B45309]" onClick={pause}>
+          <Button size="sm" variant="soft" onClick={pause}>
             <Pause size={11} className="mr-1" /> 暂停
           </Button>
         )}
@@ -113,7 +113,7 @@ export function Header() {
           </Button>
         )}
         {(isRunning || isPaused) && (
-          <Button size="sm" variant="outline" onClick={stop} className="border-line-strong text-danger hover:bg-danger/10 hover:border-danger">
+          <Button size="sm" variant="outline" onClick={stop} className="hover:text-ink">
             <Square size={11} className="mr-1" /> 停止
           </Button>
         )}
@@ -121,7 +121,7 @@ export function Header() {
         <div className="flex items-center gap-1.5 ml-2 pl-3 border-l border-line">
           <div
             className={`w-1.5 h-1.5 rounded-full ${
-              isRunning ? 'bg-live animate-pulse' : isPaused ? 'bg-paused' : 'bg-muted'
+              isRunning ? 'bg-accent animate-pulse' : isPaused ? 'bg-ink-soft' : 'bg-line-strong'
             }`}
           />
           <span className="text-[11px] text-ink-soft">
@@ -130,7 +130,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1 ml-1 pl-3 border-l border-line" title={wsConnected ? 'WebSocket 已连接' : 'WebSocket 未连接'}>
-          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-accent' : 'bg-danger'}`} />
+          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-accent' : 'bg-muted'}`} />
           <span className="text-[11px] text-muted">WS</span>
         </div>
       </div>

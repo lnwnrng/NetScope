@@ -61,7 +61,7 @@ export function ChartsView() {
             title={seriesVisible.recv ? '点击隐藏接收系列' : '点击显示接收系列'}
           >
             <span
-              className="inline-block w-3 h-2 rounded-sm bg-muted"
+              className="inline-block w-3 h-2 rounded-sm bg-[#CBD5E1]"
               style={{ opacity: seriesVisible.recv ? 1 : 0.25 }}
             />
             接收
