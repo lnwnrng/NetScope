@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import maplibregl, { type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useMapStore } from '../../store/mapStore'
+import { useStatsStore } from '../../store/statsStore'
 import type { FlyLine, NodeGeo } from '../../store/mapStore'
 import { greatCircle, pointAlong, type LonLat } from './geoFlow'
 import { BASEMAP_STYLE, type Projection } from './mapStyle'
@@ -252,14 +253,25 @@ export function MapView() {
 
       let last = performance.now()
       let phase = 0
+      let pulseCleared = false
       const speed = 0.18
       const tick = (now: number) => {
         const dt = (now - last) / 1000
         last = now
-        phase = (phase + dt * speed) % 1
         const m = mapRef.current
         if (m && loadedRef.current) {
-          ;(m.getSource('pulse') as GeoJSONSource | undefined)?.setData(buildPulse(pathsRef.current, phase))
+          const src = m.getSource('pulse') as GeoJSONSource | undefined
+          // Only animate the moving "packets" while actively capturing. Once
+          // capture is stopped or paused, freeze the flow by clearing the
+          // pulse dots (the static lines/nodes stay as a snapshot).
+          if (useStatsStore.getState().captureState === 'capturing') {
+            phase = (phase + dt * speed) % 1
+            src?.setData(buildPulse(pathsRef.current, phase))
+            pulseCleared = false
+          } else if (!pulseCleared) {
+            src?.setData(emptyFC())
+            pulseCleared = true
+          }
         }
         rafRef.current = requestAnimationFrame(tick)
       }
