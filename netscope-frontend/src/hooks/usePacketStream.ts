@@ -103,6 +103,15 @@ export function usePacketStream() {
                   : [localCoord, remoteCoord],
                 remoteCoord,
                 value: download + upload,
+                ip: flow.ip,
+                city: flow.geo.city,
+                country: flow.geo.country,
+                countryCode: flow.geo.country_code,
+                isp: flow.geo.isp,
+                bytesDown: download,
+                bytesUp: upload,
+                packets: flow.packets_sent + flow.packets_recv,
+                protocols: flow.protocols,
               })
             }
           }

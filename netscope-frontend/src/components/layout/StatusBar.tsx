@@ -11,24 +11,24 @@ export function StatusBar() {
   const lastPoint = timeline[timeline.length - 1]
 
   return (
-    <div className="flex items-center gap-4 px-4 py-1 border-t border-[#1F2937] bg-[#0A0E17] text-[11px] text-gray-600 h-7 shrink-0">
+    <div className="flex items-center gap-5 px-4 border-t border-line bg-surface text-[11px] text-muted h-7 shrink-0">
       <span>
-        已捕获 <span className="text-gray-400">{packetCount.toLocaleString()}</span> 包
+        已捕获 <span className="text-ink font-mono">{packetCount.toLocaleString()}</span> 包
       </span>
       <span>
-        显示 <span className="text-gray-400">{displayCount.toLocaleString()}</span>
+        显示 <span className="text-ink font-mono">{displayCount.toLocaleString()}</span>
       </span>
       {lastPoint && (
         <span>
-          速率 <span className="text-blue-400">{formatBps(lastPoint.bps)}</span>
+          速率 <span className="text-accent font-mono">{formatBps(lastPoint.bps)}</span>
           {' / '}
-          <span className="text-purple-400">{lastPoint.pps} pps</span>
+          <span className="text-ink-soft font-mono">{lastPoint.pps} pps</span>
         </span>
       )}
       <button
         onClick={toggleAutoScroll}
-        className={`ml-auto text-[10px] px-2 py-0.5 rounded border transition-colors ${
-          autoScroll ? 'border-blue-800 text-blue-400' : 'border-[#1F2937] text-gray-600'
+        className={`ml-auto text-[10px] px-2 py-0.5 rounded-md border transition-colors ${
+          autoScroll ? 'border-accent/40 text-accent bg-accent-soft' : 'border-line text-muted hover:bg-subtle'
         }`}
       >
         自动滚动 {autoScroll ? 'ON' : 'OFF'}

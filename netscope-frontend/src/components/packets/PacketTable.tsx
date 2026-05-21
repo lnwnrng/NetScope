@@ -56,13 +56,13 @@ export function PacketTable({ onSelect, selectedId }: Props) {
   }, [packets.length, autoScroll])
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center border-b border-[#1F2937] bg-[#111827] text-[10px] text-gray-500 uppercase tracking-wide h-7 shrink-0">
+    <div className="flex flex-col h-full bg-surface">
+      <div className="flex items-center border-b border-line bg-subtle text-[10px] font-medium text-muted uppercase tracking-wider h-8 shrink-0">
         {COLS.map((col) => (
           <div
             key={col.key}
             style={{ width: col.width, flexGrow: col.width ? 0 : 1 }}
-            className="px-2 truncate"
+            className="px-3 truncate"
           >
             {col.label}
           </div>
@@ -85,27 +85,28 @@ export function PacketTable({ onSelect, selectedId }: Props) {
                   width: '100%',
                 }}
                 onClick={() => onSelect(p)}
-                className={`flex items-center text-xs cursor-pointer border-b border-[#0A0E17] ${
-                  isSelected ? 'bg-blue-900/30' : 'hover:bg-[#111827]'
+                className={`flex items-center text-xs cursor-pointer border-b border-line/60 ${
+                  isSelected ? 'bg-accent-soft' : 'hover:bg-subtle'
                 }`}
               >
-                <div className="px-2 truncate text-gray-500" style={{ width: 60 }}>{p.id}</div>
-                <div className="px-2 truncate text-gray-400 font-mono" style={{ width: 100 }}>
+                <div className="px-3 truncate text-muted font-mono" style={{ width: 60 }}>{p.id}</div>
+                <div className="px-3 truncate text-ink-soft font-mono" style={{ width: 100 }}>
                   {formatTimestamp(p.timestamp)}
                 </div>
-                <div className="px-2 truncate text-gray-300 font-mono" style={{ width: 160 }}>
+                <div className="px-3 truncate text-ink font-mono" style={{ width: 160 }}>
                   {getSrc(p)}
                 </div>
-                <div className="px-2 truncate text-gray-300 font-mono" style={{ width: 160 }}>
+                <div className="px-3 truncate text-ink font-mono" style={{ width: 160 }}>
                   {getDst(p)}
                 </div>
-                <div className="px-2 truncate font-medium" style={{ width: 70, color }}>
-                  {proto}
+                <div className="px-3 truncate font-semibold flex items-center gap-1.5" style={{ width: 70 }}>
+                  <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ background: color }} />
+                  <span className="truncate" style={{ color }}>{proto}</span>
                 </div>
-                <div className="px-2 truncate text-gray-400" style={{ width: 70 }}>
+                <div className="px-3 truncate text-ink-soft font-mono" style={{ width: 70 }}>
                   {p.length}
                 </div>
-                <div className="px-2 truncate text-gray-400 flex-1">{p.summary}</div>
+                <div className="px-3 truncate text-ink-soft flex-1">{p.summary}</div>
               </div>
             )
           })}

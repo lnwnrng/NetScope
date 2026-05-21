@@ -18,7 +18,12 @@ export function useLocalGeo() {
         if (cancelled || !data) return
         if (typeof data.lon !== 'number' || typeof data.lat !== 'number') return
         const label = data.city || data.country || 'Local'
-        setLocal([data.lon, data.lat], label)
+        setLocal([data.lon, data.lat], label, {
+          city: data.city ?? '',
+          country: data.country ?? '',
+          countryCode: data.country_code ?? '',
+          isp: data.isp ?? '',
+        })
       })
       .catch(() => {
         /* keep placeholder */

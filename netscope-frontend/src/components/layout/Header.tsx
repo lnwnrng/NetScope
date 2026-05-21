@@ -61,8 +61,11 @@ export function Header() {
   }
 
   return (
-    <header className="flex items-center gap-3 px-4 py-2 border-b border-[#1F2937] bg-[#0A0E17] h-12 shrink-0">
-      <span className="text-blue-400 font-bold text-lg mr-2 tracking-tight">NetScope</span>
+    <header className="flex items-center gap-3 px-4 border-b border-line bg-surface h-14 shrink-0">
+      <div className="mr-2 flex items-center gap-2">
+        <span className="h-5 w-5 rounded-md bg-accent" />
+        <span className="text-ink font-semibold text-[17px] tracking-tight">NetScope</span>
+      </div>
 
       <Select value={selected} onValueChange={setSelected}>
         <SelectTrigger className="w-56 h-8">
@@ -78,18 +81,18 @@ export function Header() {
       </Select>
 
       <div
-        className={`flex items-center gap-1 bg-[#111827] border border-[#1F2937] rounded px-2 h-8 w-64 ${
+        className={`flex items-center gap-1.5 bg-subtle border border-line rounded-lg px-2.5 h-8 w-64 transition focus-within:border-accent focus-within:bg-surface ${
           isRunning || isPaused ? 'opacity-60' : ''
         }`}
         title={isRunning || isPaused ? '停止后才能修改过滤器' : 'BPF 过滤器'}
       >
-        <Filter size={11} className="text-gray-600 shrink-0" />
+        <Filter size={12} className="text-muted shrink-0" />
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="BPF 过滤器（如 tcp port 443）"
           disabled={isRunning || isPaused}
-          className="bg-transparent text-xs outline-none flex-1 text-gray-300 placeholder-gray-600 disabled:cursor-not-allowed"
+          className="bg-transparent text-xs outline-none flex-1 text-ink placeholder-muted disabled:cursor-not-allowed font-mono"
         />
       </div>
 
@@ -100,35 +103,35 @@ export function Header() {
           </Button>
         )}
         {isRunning && (
-          <Button size="sm" className="bg-yellow-600 hover:bg-yellow-500" onClick={pause}>
+          <Button size="sm" className="bg-paused hover:bg-[#B45309]" onClick={pause}>
             <Pause size={11} className="mr-1" /> 暂停
           </Button>
         )}
         {isPaused && (
-          <Button size="sm" className="bg-green-700 hover:bg-green-600" onClick={handleResume}>
+          <Button size="sm" onClick={handleResume}>
             <Play size={11} className="mr-1" /> 继续
           </Button>
         )}
         {(isRunning || isPaused) && (
-          <Button size="sm" variant="outline" onClick={stop} className="border-red-900 text-red-400 hover:bg-red-900/20">
+          <Button size="sm" variant="outline" onClick={stop} className="border-line-strong text-danger hover:bg-danger/10 hover:border-danger">
             <Square size={11} className="mr-1" /> 停止
           </Button>
         )}
 
-        <div className="flex items-center gap-1.5 ml-2 pl-2 border-l border-[#1F2937]">
+        <div className="flex items-center gap-1.5 ml-2 pl-3 border-l border-line">
           <div
             className={`w-1.5 h-1.5 rounded-full ${
-              isRunning ? 'bg-green-400 animate-pulse' : isPaused ? 'bg-yellow-400' : 'bg-gray-600'
+              isRunning ? 'bg-live animate-pulse' : isPaused ? 'bg-paused' : 'bg-muted'
             }`}
           />
-          <span className="text-[11px] text-gray-500">
+          <span className="text-[11px] text-ink-soft">
             {isRunning ? '正在抓包' : isPaused ? '已暂停' : '已停止'}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 ml-2 pl-2 border-l border-[#1F2937]" title={wsConnected ? 'WebSocket 已连接' : 'WebSocket 未连接'}>
-          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-blue-400' : 'bg-red-600'}`} />
-          <span className="text-[11px] text-gray-600">WS</span>
+        <div className="flex items-center gap-1 ml-1 pl-3 border-l border-line" title={wsConnected ? 'WebSocket 已连接' : 'WebSocket 未连接'}>
+          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-accent' : 'bg-danger'}`} />
+          <span className="text-[11px] text-muted">WS</span>
         </div>
       </div>
     </header>

@@ -3,17 +3,21 @@
 @tailwind utilities;
 
 body {
-  background-color: #0A0E17;
-  color: #F9FAFB;
-  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FAFAFA;
+  color: #18181B;
+  font-family: 'Inter', 'Microsoft YaHei', '微软雅黑', system-ui, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   margin: 0;
 }
 
 * { box-sizing: border-box; }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #111827; }
-::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
 
 #root {
   width: 100%;

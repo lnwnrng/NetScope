@@ -17,24 +17,26 @@ export function formatBps(bps: number): string {
   return `${(bps / 1024 / 1024).toFixed(1)} MB/s`
 }
 
+// Monochrome + single signature accent. TCP (most common) carries the accent;
+// every other protocol is a graded neutral so the palette stays calm and legible.
 export const PROTOCOL_COLORS: Record<string, string> = {
-  TCP: '#3B82F6',
-  UDP: '#8B5CF6',
-  ICMP: '#10B981',
-  ICMPv6: '#34D399',
-  ARP: '#F59E0B',
-  IGMP: '#EC4899',
-  GRE: '#06B6D4',
-  ESP: '#84CC16',
-  AH: '#A855F7',
-  OSPF: '#F472B6',
-  IPv6: '#22D3EE',
-  SCTP: '#FB7185',
-  Other: '#6B7280',
+  TCP: '#2563EB',
+  UDP: '#3F3F46',
+  ICMP: '#71717A',
+  ICMPv6: '#8E8E97',
+  ARP: '#A1A1AA',
+  IGMP: '#B4B4BB',
+  GRE: '#52525B',
+  ESP: '#6B6B73',
+  AH: '#8A8A91',
+  OSPF: '#9CA3AF',
+  IPv6: '#52525B',
+  SCTP: '#C4C4CB',
+  Other: '#D4D4D8',
 }
 
 export function protocolColor(proto: string): string {
-  return PROTOCOL_COLORS[proto] ?? '#6B7280'
+  return PROTOCOL_COLORS[proto] ?? '#D4D4D8'
 }
 
 export function formatTimestamp(iso: string): string {

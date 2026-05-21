@@ -96,18 +96,18 @@ function TreeNode({ node, depth = 0 }: { node: FieldNode; depth?: number }) {
   return (
     <div style={{ paddingLeft: depth * 12 }}>
       <div
-        className="flex items-center gap-1 py-0.5 px-1 hover:bg-[#1F2937] rounded cursor-pointer text-xs"
+        className="flex items-center gap-1 py-0.5 px-1.5 hover:bg-subtle rounded-md cursor-pointer text-xs"
         onClick={() => hasChildren && setOpen(!open)}
       >
         {hasChildren ? (
           open
-            ? <ChevronDown size={10} className="text-gray-500 shrink-0" />
-            : <ChevronRight size={10} className="text-gray-500 shrink-0" />
+            ? <ChevronDown size={11} className="text-muted shrink-0" />
+            : <ChevronRight size={11} className="text-muted shrink-0" />
         ) : (
           <span className="w-2.5 shrink-0" />
         )}
-        <span className="text-gray-400 shrink-0">{node.label}</span>
-        {node.value && <span className="text-gray-200 ml-1 truncate">{node.value}</span>}
+        <span className={`shrink-0 ${hasChildren ? 'text-ink font-medium' : 'text-ink-soft'}`}>{node.label}</span>
+        {node.value && <span className="text-accent ml-1.5 truncate font-mono">{node.value}</span>}
       </div>
       {hasChildren && open && node.children!.map((c, i) => (
         <TreeNode key={i} node={c} depth={depth + 1} />
@@ -126,20 +126,20 @@ export function PacketDetail({ record, onClose }: Props) {
   const tree = buildTree(record)
 
   return (
-    <div className="h-full flex flex-col border-l border-[#1F2937] bg-[#0A0E17]">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[#1F2937] shrink-0">
-        <span className="text-xs font-medium text-gray-300">PCI 字段详情</span>
-        <button onClick={onClose} className="text-gray-500 hover:text-gray-300">
-          <X size={14} />
+    <div className="h-full flex flex-col border-l border-line bg-surface">
+      <div className="flex items-center justify-between px-3 py-2.5 border-b border-line shrink-0">
+        <span className="text-xs font-semibold text-ink">PCI 字段详情</span>
+        <button onClick={onClose} className="text-muted hover:text-ink transition-colors">
+          <X size={15} />
         </button>
       </div>
-      <div className="p-2 border-b border-[#1F2937] shrink-0">
-        <div className="text-[10px] text-gray-500">
+      <div className="px-3 py-2.5 border-b border-line shrink-0 bg-subtle">
+        <div className="text-[10px] text-muted font-mono">
           #{record.id} · {proto} · {record.length} bytes
         </div>
-        <div className="text-xs text-gray-300 mt-0.5 truncate">{record.summary}</div>
+        <div className="text-xs text-ink-soft mt-1 truncate">{record.summary}</div>
       </div>
-      <div className="flex-1 overflow-auto p-1">
+      <div className="flex-1 overflow-auto p-1.5">
         {tree.map((node, i) => <TreeNode key={i} node={node} />)}
       </div>
     </div>

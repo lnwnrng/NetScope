@@ -5,7 +5,7 @@ import { StatusBar } from './components/layout/StatusBar'
 import { PacketTable } from './components/packets/PacketTable'
 import { PacketDetail } from './components/packets/PacketDetail'
 import { ChartsView } from './components/charts/ChartsView'
-import { MapContainer } from './components/map/MapContainer'
+import { MapView } from './components/map/MapView'
 import { usePacketStore } from './store/packetStore'
 import { usePacketStream } from './hooks/usePacketStream'
 import { useLocalGeo } from './hooks/useLocalGeo'
@@ -24,7 +24,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#0A0E17]">
+    <div className="flex flex-col h-screen overflow-hidden bg-canvas text-ink">
       <Header />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar view={view} onChange={setView} />
@@ -57,7 +57,7 @@ export default function App() {
           )}
           {view === 'map' && (
             <div className="flex-1 flex overflow-hidden">
-              <MapContainer />
+              <MapView />
             </div>
           )}
         </main>

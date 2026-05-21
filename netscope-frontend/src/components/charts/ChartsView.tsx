@@ -12,31 +12,34 @@ export function ChartsView() {
 
   function makeChipClass(active: boolean): string {
     return [
-      'flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded',
+      'flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md',
       'transition-colors cursor-pointer select-none',
-      active ? 'text-gray-300 hover:bg-[#1F2937]' : 'text-gray-600 hover:bg-[#1F2937]',
+      active ? 'text-ink-soft hover:bg-subtle' : 'text-muted hover:bg-subtle',
     ].join(' ')
   }
 
+  const panel = 'bg-surface rounded-xl border border-line p-3 flex flex-col'
+  const title = 'text-xs font-medium text-ink-soft mb-2 shrink-0 tracking-wide'
+
   return (
-    <div className="flex-1 flex flex-col gap-2 p-2 overflow-hidden">
-      <div className="flex gap-2" style={{ height: '45%' }}>
-        <div className="bg-[#111827] rounded border border-[#1F2937] p-2 flex flex-col" style={{ width: '35%' }}>
-          <div className="text-xs text-gray-400 mb-1 shrink-0">协议分布</div>
+    <div className="flex-1 flex flex-col gap-3 p-3 overflow-hidden bg-canvas">
+      <div className="flex gap-3" style={{ height: '45%' }}>
+        <div className={panel} style={{ width: '35%' }}>
+          <div className={title}>协议分布</div>
           <div className="flex-1 min-h-0">
             <ProtocolPie />
           </div>
         </div>
-        <div className="bg-[#111827] rounded border border-[#1F2937] p-2 flex flex-col flex-1">
-          <div className="text-xs text-gray-400 mb-1 shrink-0">流量趋势（60秒）</div>
+        <div className={`${panel} flex-1`}>
+          <div className={title}>流量趋势（60 秒）</div>
           <div className="flex-1 min-h-0">
             <TrafficTimeline />
           </div>
         </div>
       </div>
-      <div className="bg-[#111827] rounded border border-[#1F2937] p-2 flex flex-col flex-1">
-        <div className="flex items-center gap-3 mb-1 shrink-0">
-          <span className="text-xs text-gray-400">Top 10 IP 流量</span>
+      <div className={`${panel} flex-1`}>
+        <div className="flex items-center gap-3 mb-2 shrink-0">
+          <span className={title.replace('mb-2 ', '')}>Top 10 IP 流量</span>
           <button
             type="button"
             aria-pressed={seriesVisible.sent}
@@ -45,7 +48,7 @@ export function ChartsView() {
             title={seriesVisible.sent ? '点击隐藏发送系列' : '点击显示发送系列'}
           >
             <span
-              className="inline-block w-3 h-2 rounded-sm bg-[#3B82F6]"
+              className="inline-block w-3 h-2 rounded-sm bg-accent"
               style={{ opacity: seriesVisible.sent ? 1 : 0.25 }}
             />
             发送
@@ -58,7 +61,7 @@ export function ChartsView() {
             title={seriesVisible.recv ? '点击隐藏接收系列' : '点击显示接收系列'}
           >
             <span
-              className="inline-block w-3 h-2 rounded-sm bg-[#8B5CF6]"
+              className="inline-block w-3 h-2 rounded-sm bg-muted"
               style={{ opacity: seriesVisible.recv ? 1 : 0.25 }}
             />
             接收

@@ -52,12 +52,12 @@ function SelectTrigger({ children, className }: SelectTriggerProps) {
     <button
       onClick={() => ctx.setOpen(!ctx.open)}
       className={cn(
-        'flex items-center gap-1 rounded border border-[#1F2937] bg-[#111827] px-3 text-sm text-gray-300 focus:outline-none overflow-hidden',
+        'flex items-center gap-1 rounded-lg border border-line bg-subtle px-3 text-sm text-ink hover:border-line-strong focus:outline-none focus:border-accent overflow-hidden transition-colors',
         className
       )}
     >
       <span className="flex-1 min-w-0 truncate text-left">{children}</span>
-      <ChevronDown size={12} className="text-gray-500 shrink-0" />
+      <ChevronDown size={12} className="text-muted shrink-0" />
     </button>
   )
 }
@@ -80,7 +80,7 @@ function SelectContent({ children, className }: SelectContentProps) {
       <div className="fixed inset-0 z-40" onClick={() => ctx.setOpen(false)} />
       <div
         className={cn(
-          'absolute left-0 top-full z-50 mt-1 min-w-full max-w-[420px] rounded border border-[#1F2937] bg-[#111827] py-1 shadow-lg max-h-72 overflow-y-auto',
+          'absolute left-0 top-full z-50 mt-1.5 min-w-full max-w-[420px] rounded-xl border border-line bg-surface py-1 shadow-[0_10px_40px_rgba(24,24,27,0.12)] max-h-72 overflow-y-auto',
           className
         )}
       >
@@ -96,8 +96,8 @@ function SelectItem({ value, children, className }: SelectItemProps) {
     <div
       onClick={() => { ctx.onValueChange(value); ctx.setOpen(false) }}
       className={cn(
-        'cursor-pointer px-3 py-1.5 text-sm text-gray-300 hover:bg-[#1F2937] truncate',
-        ctx.value === value && 'text-blue-400',
+        'cursor-pointer px-3 py-1.5 text-sm text-ink-soft hover:bg-subtle truncate',
+        ctx.value === value && 'bg-accent-soft text-accent',
         className
       )}
     >

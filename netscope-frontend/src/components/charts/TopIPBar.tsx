@@ -1,13 +1,15 @@
 import { useRef, useEffect } from 'react'
 import * as echarts from 'echarts'
 import { useStatsStore } from '../../store/statsStore'
-
-function compactBytes(v: number): string {
-  if (v >= 1024 * 1024 * 1024) return (v / 1024 / 1024 / 1024).toFixed(1) + 'G'
-  if (v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + 'M'
-  if (v >= 1024) return (v / 1024).toFixed(1) + 'K'
-  return String(v)
-}
+import {
+  baseTextStyle,
+  lightTooltip,
+  axisLabelStyle,
+  axisLineStyle,
+  splitLineStyle,
+  compactBytes,
+  CHART,
+} from '../../lib/chartTheme'
 
 interface TopIPBarProps {
   // Drives which stacked series are visible. The legend itself lives
@@ -24,32 +26,27 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
 
   useEffect(() => {
     if (!ref.current) return
-    chart.current = echarts.init(ref.current, 'dark')
+    chart.current = echarts.init(ref.current)
     chart.current.setOption({
       backgroundColor: 'transparent',
-      // Legend is rendered outside the chart (next to the panel title), so we
-      // can use the full vertical space here. Keep some right padding so the
-      // longest bar tip doesn't touch the chart frame.
+      textStyle: baseTextStyle,
       grid: { left: 130, right: 40, top: 8, bottom: 24 },
       xAxis: {
         type: 'value',
-        axisLabel: {
-          color: '#6B7280',
-          fontSize: 9,
-          formatter: (v: number) => compactBytes(v),
-        },
-        splitLine: { lineStyle: { color: '#1F2937', opacity: 0.4 } },
+        axisLabel: { ...axisLabelStyle, fontSize: 9, formatter: (v: number) => compactBytes(v) },
+        splitLine: splitLineStyle,
       },
       yAxis: {
         type: 'category',
         data: [],
-        axisLabel: { color: '#9CA3AF', fontSize: 10 },
-        axisLine: { lineStyle: { color: '#1F2937' } },
+        axisLabel: { ...axisLabelStyle, fontFamily: '"JetBrains Mono", monospace' },
+        axisLine: axisLineStyle,
         axisTick: { show: false },
       },
       tooltip: {
+        ...lightTooltip,
         trigger: 'axis',
-        axisPointer: { type: 'shadow' },
+        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(37,99,235,0.06)' } },
         valueFormatter: (v: unknown) =>
           typeof v === 'number' ? compactBytes(v) + 'B' : String(v),
       },
@@ -66,16 +63,16 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
           name: '发送',
           type: 'bar',
           stack: 'total',
-          itemStyle: { color: '#3B82F6' },
-          barMaxWidth: 18,
+          itemStyle: { color: CHART.accent, borderRadius: [0, 2, 2, 0] },
+          barMaxWidth: 16,
           data: [],
         },
         {
           name: '接收',
           type: 'bar',
           stack: 'total',
-          itemStyle: { color: '#8B5CF6' },
-          barMaxWidth: 18,
+          itemStyle: { color: CHART.neutral, borderRadius: [0, 2, 2, 0] },
+          barMaxWidth: 16,
           data: [],
         },
       ],
