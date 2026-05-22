@@ -48,7 +48,7 @@ export function ChartsView() {
             title={seriesVisible.sent ? '点击隐藏发送系列' : '点击显示发送系列'}
           >
             <span
-              className="inline-block w-3 h-2 rounded-sm bg-accent"
+              className="inline-block w-3 h-2 rounded-sm bg-[#3B82F6]"
               style={{ opacity: seriesVisible.sent ? 1 : 0.25 }}
             />
             发送
@@ -61,7 +61,7 @@ export function ChartsView() {
             title={seriesVisible.recv ? '点击隐藏接收系列' : '点击显示接收系列'}
           >
             <span
-              className="inline-block w-3 h-2 rounded-sm bg-[#CBD5E1]"
+              className="inline-block w-3 h-2 rounded-sm bg-[#10B981]"
               style={{ opacity: seriesVisible.recv ? 1 : 0.25 }}
             />
             接收

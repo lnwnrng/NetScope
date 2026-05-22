@@ -121,7 +121,7 @@ export function Header() {
         <div className="flex items-center gap-1.5 ml-2 pl-3 border-l border-line">
           <div
             className={`w-1.5 h-1.5 rounded-full ${
-              isRunning ? 'bg-accent animate-pulse' : isPaused ? 'bg-ink-soft' : 'bg-line-strong'
+              isRunning ? 'bg-[#22C55E] animate-pulse' : isPaused ? 'bg-[#F59E0B]' : 'bg-line-strong'
             }`}
           />
           <span className="text-[11px] text-ink-soft">
@@ -130,7 +130,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1 ml-1 pl-3 border-l border-line" title={wsConnected ? 'WebSocket 已连接' : 'WebSocket 未连接'}>
-          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-accent' : 'bg-muted'}`} />
+          <div className={`w-1.5 h-1.5 rounded-full ${wsConnected ? 'bg-[#22C55E]' : 'bg-[#EF4444]'}`} />
           <span className="text-[11px] text-muted">WS</span>
         </div>
       </div>

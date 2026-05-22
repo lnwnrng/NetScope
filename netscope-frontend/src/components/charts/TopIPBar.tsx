@@ -46,7 +46,7 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
       tooltip: {
         ...lightTooltip,
         trigger: 'axis',
-        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(37,99,235,0.06)' } },
+        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(59,130,246,0.06)' } },
         valueFormatter: (v: unknown) =>
           typeof v === 'number' ? compactBytes(v) + 'B' : String(v),
       },
@@ -63,7 +63,7 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
           name: '发送',
           type: 'bar',
           stack: 'total',
-          itemStyle: { color: CHART.accent, borderRadius: [0, 2, 2, 0] },
+          itemStyle: { color: '#3B82F6', borderRadius: [0, 2, 2, 0] },
           barMaxWidth: 16,
           data: [],
         },
@@ -71,7 +71,7 @@ export function TopIPBar({ seriesVisible = { sent: true, recv: true } }: TopIPBa
           name: '接收',
           type: 'bar',
           stack: 'total',
-          itemStyle: { color: CHART.accentLight, borderRadius: [0, 2, 2, 0] },
+          itemStyle: { color: '#10B981', borderRadius: [0, 2, 2, 0] },
           barMaxWidth: 16,
           data: [],
         },
