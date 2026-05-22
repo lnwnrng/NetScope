@@ -11,9 +11,8 @@ export function MapControls({ projection, onProjection, onReset }: MapControlsPr
   const seg = (active: boolean) =>
     [
       'flex items-center gap-1.5 px-2.5 py-1 text-[12px] rounded-md transition-colors',
-      active ? 'text-white shadow-sm' : 'text-ink-soft hover:bg-subtle',
+      active ? 'bg-accent text-white shadow-sm' : 'text-ink-soft hover:bg-subtle',
     ].join(' ')
-  const segStyle = (active: boolean) => (active ? { backgroundColor: MAP_ACCENT } : undefined)
 
   return (
     <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-2">
@@ -21,7 +20,6 @@ export function MapControls({ projection, onProjection, onReset }: MapControlsPr
         <button
           type="button"
           className={seg(projection === 'mercator')}
-          style={segStyle(projection === 'mercator')}
           onClick={() => onProjection('mercator')}
         >
           <MapIcon size={13} strokeWidth={1.8} /> 平面
@@ -29,7 +27,6 @@ export function MapControls({ projection, onProjection, onReset }: MapControlsPr
         <button
           type="button"
           className={seg(projection === 'globe')}
-          style={segStyle(projection === 'globe')}
           onClick={() => onProjection('globe')}
         >
           <Globe size={13} strokeWidth={1.8} /> 地球

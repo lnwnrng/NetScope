@@ -17,27 +17,24 @@ export function formatBps(bps: number): string {
   return `${(bps / 1024 / 1024).toFixed(1)} MB/s`
 }
 
-// Single same-family slate ramp (low saturation, low contrast). Darker tones
-// go to the more common protocols so they read first; everything stays in one
-// hue family for a calm, monochromatic palette.
 export const PROTOCOL_COLORS: Record<string, string> = {
-  TCP: '#334155',
-  UDP: '#64748B',
-  ICMP: '#94A3B8',
-  ARP: '#CBD5E1',
-  IPv6: '#475569',
-  ICMPv6: '#7E8B9E',
-  IGMP: '#A8B4C2',
-  GRE: '#5B6878',
-  ESP: '#8995A6',
-  AH: '#9FAAB8',
-  OSPF: '#B4BECB',
-  SCTP: '#D3DAE2',
-  Other: '#E2E6EB',
+  TCP: '#3B82F6',   // blue
+  UDP: '#F59E0B',   // amber
+  ICMP: '#10B981',  // emerald
+  ARP: '#8B5CF6',   // violet
+  IPv6: '#06B6D4',  // cyan
+  ICMPv6: '#6EE7B7', // light emerald
+  IGMP: '#FCD34D',  // yellow
+  GRE: '#F87171',   // red
+  ESP: '#A78BFA',   // light violet
+  AH: '#93C5FD',    // light blue
+  OSPF: '#6B7280',  // gray
+  SCTP: '#FB923C',  // orange
+  Other: '#D1D5DB', // light gray
 }
 
 export function protocolColor(proto: string): string {
-  return PROTOCOL_COLORS[proto] ?? '#E2E6EB'
+  return PROTOCOL_COLORS[proto] ?? '#D1D5DB'
 }
 
 export function formatTimestamp(iso: string): string {
